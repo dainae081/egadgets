@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Only these admin emails can change products or read the private settings.
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email in ['ADMIN_EMAIL_HERE'];
+    }
+    match /products/{productId} {
+      allow read: if true;          // everyone can view products
+      allow write: if isAdmin();    // only the admin can add / edit / delete
+    }
+    match /settings/{docId} {
+      allow read, write: if isAdmin();   // Gemini key + deploy hooks stay private
+    }
+  }
+}

@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="/img/favicon.png">
 <title>E-gadgets — Admin Panel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -166,6 +168,49 @@
   .badge-editing{background:var(--amber-soft); color:var(--amber-deep); font-size:11px; font-weight:700; padding:4px 10px; border-radius:999px; font-family:'JetBrains Mono',monospace;}
   .toast{position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--ink); color:var(--amber); padding:14px 22px; border-radius:12px; font-size:13.3px; font-weight:500; box-shadow:var(--shadow); z-index:100; opacity:0; pointer-events:none; transition:opacity .25s, transform .25s;}
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  /* ---------- SEO + settings (new) ---------- */
+  .topbar .tb-btn{background:rgba(255,255,255,0.1); color:#fff; padding:8px 12px; border-radius:10px; font-size:12.5px; font-weight:600;}
+  .topbar .tb-btn:hover{background:rgba(253,185,19,0.25);}
+  .topbar .tb-btn.go{background:var(--amber); color:var(--ink);}
+  @media(max-width:700px){ .topbar{flex-wrap:wrap; gap:10px; padding:12px 16px;} .topbar .right{flex-wrap:wrap; gap:8px;} .topbar .who{display:none;} .wrap{padding:20px 14px 70px;} .field-row{grid-template-columns:1fr;} }
+  .seo-box{border:1.5px solid #EFE2BC; background:linear-gradient(180deg,#FFFBEF,#fff); border-radius:16px; padding:16px;}
+  .seo-box h3{font-size:16px; display:flex; align-items:center; gap:8px; margin-bottom:4px;}
+  .seo-box .why{font-size:12.3px; color:var(--slate); margin-bottom:12px;}
+  .seo-actions{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px;}
+  .seo-status{font-size:12.3px; color:var(--slate);}
+  .seo-status.err{color:var(--danger); font-weight:600;}
+  .seo-status.ok{color:var(--ok); font-weight:600;}
+  .seo-auto{display:flex; align-items:center; gap:8px; font-size:12.8px; font-weight:600; margin-bottom:12px;}
+  .seo-auto input{width:18px; height:18px; accent-color:var(--amber-deep);}
+  .seo-fields{display:none;}
+  .seo-box.open .seo-fields{display:block;}
+  .count{font-weight:400; color:#9a9284; font-family:'JetBrains Mono',monospace; font-size:11px; margin-left:6px;}
+  .count.bad{color:var(--danger);}
+  .gpreview{border:1px solid #eee; border-radius:12px; padding:12px 14px; background:#fff; margin-bottom:14px; font-family:Arial, sans-serif;}
+  .gpreview .u{font-size:12px; color:#202124;}
+  .gpreview .t{font-size:18px; color:#1a0dab; line-height:1.3; margin:3px 0;}
+  .gpreview .d{font-size:13px; color:#4d5156; line-height:1.45;}
+  .ideas{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;}
+  .ideas span{font-size:11px; background:#F3EEDF; padding:3px 8px; border-radius:999px; color:#5c574b;}
+  .chip-seo{display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px; margin-left:4px; vertical-align:1px;}
+  .chip-seo.ok{background:#E4F5EA; color:var(--ok);}
+  .chip-seo.no{background:#FBEDEB; color:var(--danger);}
+  .prow .pinfo .links{font-size:11.5px; margin-top:3px;}
+  .prow .pinfo .links a{color:var(--amber-deep); font-weight:600; text-decoration:none; margin-right:10px;}
+  .site-bar{display:none; align-items:center; gap:10px; background:#17181B; color:#fff; border-radius:14px; padding:12px 16px; margin-bottom:20px; font-size:13px;}
+  .site-bar.show{display:flex;}
+  .site-bar .dot{width:10px; height:10px; border-radius:50%; background:var(--amber); flex:none; animation:pulse 1.2s infinite;}
+  .site-bar.done .dot{background:#2ecc71; animation:none;}
+  @keyframes pulse{50%{opacity:.3}}
+  .tools-bar{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;}
+  .mwrap{position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; align-items:center; justify-content:center; z-index:50; padding:16px;}
+  .mwrap.show{display:flex;}
+  .mbox{background:#fff; border-radius:18px; width:min(560px,100%); max-height:92vh; overflow:auto; padding:22px 22px 18px;}
+  .mbox h2{font-size:19px; margin-bottom:4px;}
+  .mbox .help{font-size:12.3px; color:var(--slate); margin:-8px 0 14px; line-height:1.5;}
+  .mbox .help a{color:var(--amber-deep); font-weight:600;}
+  .mbox .row-btns{display:flex; gap:10px; justify-content:flex-end; margin-top:6px;}
 </style>
 </head>
 <body>
@@ -199,12 +244,15 @@
     <div class="brand">E-<span>gadgets</span> · Admin</div>
     <div class="right">
       <span class="who" id="whoami"></span>
-      <a class="view-site" href="index.html" target="_blank">View store ↗</a>
+      <a class="view-site" href="/" target="_blank">View store ↗</a>
+      <button class="tb-btn go" id="rebuildBtn" title="Publish all changes to the live website now">🚀 Update website</button>
+      <button class="tb-btn" id="settingsBtn">⚙ Settings</button>
       <button class="logout" id="logoutBtn">Log out</button>
     </div>
   </div>
 
   <div class="wrap">
+    <div class="site-bar" id="siteBar"><span class="dot"></span><span id="siteBarText">Updating the website…</span></div>
     <div class="grid2">
 
       <!-- ADD / EDIT FORM -->
@@ -228,6 +276,18 @@
             <div class="field">
               <label>Full description *</label>
               <textarea id="fDesc" placeholder="Describe the product — features, material, what makes it great. This shows in the product popup." required></textarea>
+            </div>
+
+            <div class="field">
+              <label>Category</label>
+              <select id="fCategory">
+                <option value="">Automatic (detect from the name)</option>
+                <option value="mens-watches">Men's Watches</option>
+                <option value="womens-watches">Women's Watches</option>
+                <option value="smart-watches">Smart Watches</option>
+                <option value="accessories">Wallets &amp; Bags</option>
+                <option value="gadgets">Gadgets</option>
+              </select>
             </div>
 
             <div class="field-row">
@@ -328,6 +388,43 @@
 
             <div class="divider"></div>
 
+            <!-- GOOGLE SEO (AI) -->
+            <div class="seo-box" id="seoBox">
+              <h3>🔎 Google SEO <span class="chip-seo no" id="seoChip">Not written yet</span></h3>
+              <div class="why">AI writes the Google title, description and a full product write-up from the name, photo and real Google searches in Pakistan. You don't need to do anything.</div>
+              <label class="seo-auto"><input type="checkbox" id="seoAuto" checked> Write SEO automatically when I publish</label>
+              <div class="seo-actions">
+                <button type="button" class="btn btn-ghost" id="seoGenBtn">✨ Write SEO with AI now</button>
+                <button type="button" class="btn btn-ghost" id="seoToggle">Show / edit SEO</button>
+                <span class="seo-status" id="seoStatus"></span>
+              </div>
+              <div class="seo-fields">
+                <div class="gpreview" aria-label="How it looks on Google">
+                  <div class="u" id="gpUrl">e-gadgets › product</div>
+                  <div class="t" id="gpTitle">Product title</div>
+                  <div class="d" id="gpDesc">Description…</div>
+                </div>
+                <div class="field"><label>Google title <span class="count" id="cTitle"></span></label><input type="text" id="sTitle" maxlength="70"></div>
+                <div class="field"><label>Google description <span class="count" id="cDesc"></span></label><textarea id="sDesc" rows="3" maxlength="170" style="min-height:70px"></textarea></div>
+                <div class="field-row">
+                  <div class="field"><label>Page address (URL words)</label><input type="text" id="sSlug" placeholder="e.g. black-leather-strap-men-watch"></div>
+                  <div class="field"><label>Main keyword</label><input type="text" id="sFocus"></div>
+                </div>
+                <div class="field"><label>Short intro (top of product page)</label><textarea id="sIntro" rows="2" style="min-height:56px"></textarea></div>
+                <div class="field"><label>Highlights (one per line)</label><textarea id="sHigh" rows="4" style="min-height:80px"></textarea></div>
+                <div class="field"><label>Product write-up (shown on the product page)</label><textarea id="sLong" rows="8" style="min-height:160px"></textarea></div>
+                <div class="field"><label>Questions &amp; answers (Q: … then A: …)</label><textarea id="sFaq" rows="6" style="min-height:120px"></textarea></div>
+                <div class="field-row">
+                  <div class="field"><label>Photo description (alt text)</label><input type="text" id="sAlt"></div>
+                  <div class="field"><label>Brand (real maker only)</label><input type="text" id="sBrand" placeholder="Leave empty if unsure"></div>
+                </div>
+                <div class="sec-label" style="margin-top:4px;">Real Google searches used</div>
+                <div class="ideas" id="sIdeas"><span>—</span></div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
             <button type="submit" class="btn btn-amber btn-block" id="saveBtn">Publish Product</button>
             <button type="button" class="btn btn-ghost btn-block" id="cancelEditBtn" style="display:none; margin-top:10px;">Cancel editing</button>
             <div class="form-msg" id="formMsg"></div>
@@ -342,6 +439,9 @@
           <span class="hint" id="countHint">—</span>
         </div>
         <div class="panel-body">
+          <div class="tools-bar">
+            <button type="button" class="btn btn-ghost" id="bulkSeoBtn">✨ Write SEO for all products without it</button>
+          </div>
           <div class="plist" id="plist"><div class="list-spin"></div></div>
         </div>
       </div>
@@ -351,6 +451,32 @@
 </div>
 
 <div class="toast" id="toast"><span id="toastMsg"></span></div>
+
+<!-- SETTINGS -->
+<div class="mwrap" id="settingsModal">
+  <div class="mbox">
+    <h2>Settings</h2>
+    <p class="help" style="margin-top:6px;">Set these once. They are saved privately in your Firebase (only logged-in admins can read them).</p>
+    <div class="field">
+      <label>Gemini API key (free) — for automatic SEO</label>
+      <input type="password" id="setGemini" placeholder="AIza…" autocomplete="off">
+    </div>
+    <p class="help">Get it free at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → Create API key → copy and paste here.</p>
+    <div class="field">
+      <label>Vercel deploy hook URL (if the site is on Vercel)</label>
+      <input type="url" id="setVercel" placeholder="https://api.vercel.com/v1/integrations/deploy/…">
+    </div>
+    <div class="field">
+      <label>Render deploy hook URL (if the site is on Render)</label>
+      <input type="url" id="setRender" placeholder="https://api.render.com/deploy/srv-…?key=…">
+    </div>
+    <p class="help">The deploy hook lets this panel update the live website by itself after you publish. Your developer sets it up once (see SETUP-GUIDE).</p>
+    <div class="row-btns">
+      <button type="button" class="btn btn-ghost" id="setCancel">Close</button>
+      <button type="button" class="btn btn-amber" id="setSave">Save settings</button>
+    </div>
+  </div>
+</div>
 
 <!-- Firebase -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -378,6 +504,172 @@ const CLOUDINARY_URL = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/uplo
 
 /* ============ ELEMENTS ============ */
 const $ = id => document.getElementById(id);
+
+/* ============ SETTINGS (private, in Firestore settings/private) ============ */
+let SETTINGS = { geminiKey:'', vercelHook:'', renderHook:'' };
+function loadSettings(){
+  return db.collection('settings').doc('private').get().then(d => {
+    if(d.exists) SETTINGS = Object.assign(SETTINGS, d.data());
+  }).catch(err => {
+    console.warn(err);
+    toast('Settings could not load: update the Firestore rules (see SETUP-GUIDE).');
+  });
+}
+$('settingsBtn').addEventListener('click', () => {
+  $('setGemini').value = SETTINGS.geminiKey || '';
+  $('setVercel').value = SETTINGS.vercelHook || '';
+  $('setRender').value = SETTINGS.renderHook || '';
+  $('settingsModal').classList.add('show');
+});
+$('setCancel').addEventListener('click', () => $('settingsModal').classList.remove('show'));
+$('setSave').addEventListener('click', () => {
+  const next = { geminiKey:$('setGemini').value.trim(), vercelHook:$('setVercel').value.trim(), renderHook:$('setRender').value.trim() };
+  db.collection('settings').doc('private').set(next, {merge:true}).then(() => {
+    SETTINGS = Object.assign(SETTINGS, next);
+    $('settingsModal').classList.remove('show');
+    toast('Settings saved ✓');
+  }).catch(err => toast('Could not save: ' + err.message + ' (update Firestore rules)'));
+});
+
+/* ============ WEBSITE UPDATE (deploy hooks) ============ */
+let rebuildTimer = null;
+function triggerRebuild(reason){
+  const hooks = [SETTINGS.vercelHook, SETTINGS.renderHook].filter(Boolean);
+  const bar = $('siteBar'), txt = $('siteBarText');
+  if(!hooks.length){
+    bar.className = 'site-bar show done';
+    txt.textContent = 'Saved. New products show on the store right away; Google pages update after the website is rebuilt (deploy hook not set in Settings).';
+    return;
+  }
+  hooks.forEach(h => fetch(h, {method:'POST', mode:'no-cors'}).catch(()=>{}));
+  bar.className = 'site-bar show';
+  txt.textContent = (reason || 'Updating the website') + '… it will be live in about 1–2 minutes.';
+  clearTimeout(rebuildTimer);
+  rebuildTimer = setTimeout(() => { bar.className = 'site-bar show done'; txt.textContent = 'Website updated ✓ (refresh the store to see it).'; }, 120000);
+}
+$('rebuildBtn').addEventListener('click', () => triggerRebuild('Updating the website'));
+
+/* ============ SEO (AI) ============ */
+let seoData = {};          // current product's seo object
+let seoTouched = false;    // user edited SEO fields by hand
+let seoMod = null;
+const seoModule = () => seoMod || (seoMod = import('/assets/{{A}}/seo-ai.js'));
+const SEO_FIELDS = ['sTitle','sDesc','sSlug','sFocus','sIntro','sHigh','sLong','sFaq','sAlt','sBrand'];
+function faqToText(f){ return (f||[]).map(x => 'Q: ' + x.q + '\nA: ' + x.a).join('\n\n'); }
+function textToFaq(t){
+  const out = []; let cur = null;
+  String(t||'').split('\n').forEach(line => {
+    const l = line.trim();
+    if(/^q[:.)]/i.test(l)){ cur = {q:l.replace(/^q[:.)]\s*/i,''), a:''}; out.push(cur); }
+    else if(/^a[:.)]/i.test(l) && cur){ cur.a = l.replace(/^a[:.)]\s*/i,''); }
+    else if(l && cur && cur.a){ cur.a += ' ' + l; }
+  });
+  return out.filter(x => x.q && x.a);
+}
+function fillSeo(s){
+  seoData = s || {};
+  $('sTitle').value = seoData.title || '';
+  $('sDesc').value = seoData.description || '';
+  $('sSlug').value = seoData.slug || '';
+  $('sFocus').value = seoData.focusKeyword || '';
+  $('sIntro').value = seoData.intro || '';
+  $('sHigh').value = (seoData.highlights || []).join('\n');
+  $('sLong').value = seoData.longDescription || '';
+  $('sFaq').value = faqToText(seoData.faq);
+  $('sAlt').value = seoData.imageAlt || '';
+  $('sBrand').value = seoData.brand || '';
+  $('sIdeas').innerHTML = (seoData.searchIdeas || []).length ? seoData.searchIdeas.map(s => `<span>${escapeHtml(s)}</span>`).join('') : '<span>—</span>';
+  seoTouched = false;
+  updateSeoPreview();
+}
+function readSeo(){
+  const has = SEO_FIELDS.some(id => $(id).value.trim());
+  if(!has) return null;
+  return Object.assign({}, seoData, {
+    title: $('sTitle').value.trim(), description: $('sDesc').value.trim(), slug: $('sSlug').value.trim(),
+    focusKeyword: $('sFocus').value.trim(), intro: $('sIntro').value.trim(),
+    highlights: $('sHigh').value.split('\n').map(s=>s.trim()).filter(Boolean),
+    longDescription: $('sLong').value.trim(), faq: textToFaq($('sFaq').value),
+    imageAlt: $('sAlt').value.trim(), brand: $('sBrand').value.trim(),
+  });
+}
+function updateSeoPreview(){
+  const t = $('sTitle').value.trim(), d = $('sDesc').value.trim();
+  $('gpTitle').textContent = t ? (t.length <= 52 ? t + ' | E-gadgets' : t) : ($('fName').value || 'Product title');
+  $('gpDesc').textContent = d || 'Description will be written by AI…';
+  $('gpUrl').textContent = location.host + ' › product › ' + ($('sSlug').value.trim() || 'your-product');
+  $('cTitle').textContent = t.length + ' / 60'; $('cTitle').className = 'count' + (t.length > 62 ? ' bad' : '');
+  $('cDesc').textContent = d.length + ' / 155'; $('cDesc').className = 'count' + (d.length > 160 || (d && d.length < 110) ? ' bad' : '');
+  const ok = !!(t && d && $('sLong').value.trim());
+  $('seoChip').textContent = ok ? 'Ready ✓' : 'Not written yet';
+  $('seoChip').className = 'chip-seo ' + (ok ? 'ok' : 'no');
+}
+SEO_FIELDS.forEach(id => $(id).addEventListener('input', () => { seoTouched = true; updateSeoPreview(); }));
+$('seoToggle').addEventListener('click', () => $('seoBox').classList.toggle('open'));
+function seoStatus(msg, cls){ const el = $('seoStatus'); el.textContent = msg || ''; el.className = 'seo-status' + (cls ? ' ' + cls : ''); }
+
+let allProductsCache = [];
+async function runSeoFor(p){
+  const mod = await seoModule();
+  const shared = await import('/assets/{{A}}/shared.js');
+  const np = shared.normalizeProduct(Object.assign({id: p.id || 'new'}, p));
+  const avoid = allProductsCache.filter(x => x.id !== p.id).map(x => (x.seo && x.seo.title) || x.name);
+  return mod.generateSEO(np, { apiKey: SETTINGS.geminiKey, avoidTitles: avoid, onStatus: s => seoStatus(s) });
+}
+function formProductForSeo(){
+  return {
+    id: editingId || 'new', name: $('fName').value.trim(), tagline: $('fTagline').value.trim(),
+    description: $('fDesc').value.trim(), price: parseInt($('fPrice').value, 10) || 0, badge: $('fBadge').value.trim(),
+    tags, colors, optGroups, images: images.map(i => i.url).filter(Boolean), thumb: thumbIndex,
+    category: $('fCategory').value || '',
+  };
+}
+async function generateSeoForForm(){
+  if(!SETTINGS.geminiKey){ seoStatus('Add your free Gemini API key in ⚙ Settings first.', 'err'); return false; }
+  const p = formProductForSeo();
+  if(!p.name || !p.images.length){ seoStatus('Add the name and at least one photo first.', 'err'); return false; }
+  $('seoGenBtn').disabled = true;
+  try{
+    const s = await runSeoFor(p);
+    if(editingId && seoData.slug) s.slug = seoData.slug;   // keep the page address stable once Google knows it
+    fillSeo(s);
+    if(!$('fCategory').value && s.category) $('fCategory').value = s.category;
+    seoStatus('SEO written ✓ — check it below if you like.', 'ok');
+    $('seoBox').classList.add('open');
+    return true;
+  }catch(e){ seoStatus(e.message, 'err'); return false; }
+  finally{ $('seoGenBtn').disabled = false; }
+}
+$('seoGenBtn').addEventListener('click', generateSeoForForm);
+$('fName').addEventListener('input', updateSeoPreview);
+
+/* bulk: write SEO for every product that has none */
+$('bulkSeoBtn').addEventListener('click', async () => {
+  if(!SETTINGS.geminiKey){ toast('Add your Gemini API key in ⚙ Settings first.'); return; }
+  const todo = allProductsCache.filter(p => !(p.seo && p.seo.longDescription));
+  if(!todo.length){ toast('All products already have SEO ✓'); return; }
+  if(!confirm(`Write SEO for ${todo.length} product(s)? It takes about 20 seconds each. Keep this page open.`)) return;
+  const btn = $('bulkSeoBtn'); btn.disabled = true;
+  let done = 0, failed = 0;
+  for(const p of todo){
+    btn.textContent = `Writing SEO ${done + failed + 1} / ${todo.length}…`;
+    try{
+      const s = await runSeoFor(p);
+      const upd = { seo: s };
+      if(!p.category) upd.category = s.category;
+      await db.collection('products').doc(p.id).update(upd);
+      done++;
+    }catch(e){
+      failed++; console.warn(p.name, e);
+      if(/limit|key/i.test(e.message)){ toast(e.message); break; }
+    }
+    await new Promise(r => setTimeout(r, 4500)); // stay inside the free per-minute limit
+  }
+  btn.disabled = false; btn.textContent = '✨ Write SEO for all products without it';
+  seoStatus('');
+  toast(`SEO written for ${done} product(s)` + (failed ? `, ${failed} failed` : ''));
+  if(done) triggerRebuild('Publishing the new SEO');
+});
 const loginScreen = $('loginScreen'), app = $('app');
 
 /* ============ AUTH ============ */
@@ -386,6 +678,7 @@ auth.onAuthStateChanged(user => {
     loginScreen.style.display = 'none';
     app.style.display = 'block';
     $('whoami').textContent = user.email;
+    loadSettings();
     startProductListener();
   } else {
     loginScreen.style.display = 'flex';
@@ -684,8 +977,14 @@ $('fRatingNum').addEventListener('input', () => { rating = Math.round(currentRat
 $('fRatingCount').addEventListener('input', renderRatingPreview);
 
 /* ============ SAVE / PUBLISH ============ */
-$('productForm').addEventListener('submit', e => {
+$('productForm').addEventListener('submit', async e => {
   e.preventDefault();
+  // write SEO automatically if it's empty (or the product changed and SEO wasn't edited by hand)
+  if($('seoAuto').checked && SETTINGS.geminiKey && !readSeo() && $('fName').value.trim() && images.some(i => i.url)){
+    $('saveBtn').disabled = true; $('saveBtn').textContent = 'Writing SEO…';
+    await generateSeoForForm();
+    $('saveBtn').disabled = false; $('saveBtn').textContent = editingId ? 'Update Product' : 'Publish Product';
+  }
   const msg = $('formMsg'); msg.className = 'form-msg';
   const name = $('fName').value.trim();
   const desc = $('fDesc').value.trim();
@@ -715,7 +1014,11 @@ $('productForm').addEventListener('submit', e => {
     rating: ratingVal,
     ratingCount: parseInt($('fRatingCount').value, 10) || 0,
     stock: stockRaw === '' ? null : (parseInt(stockRaw, 10) || 0),
+    category: $('fCategory').value || '',
+    updatedAt: new Date().toISOString(),
   };
+  const seo = readSeo();
+  if(seo) data.seo = seo;
 
   const btn = $('saveBtn'); btn.disabled = true; btn.textContent = 'Saving…';
 
@@ -725,6 +1028,7 @@ $('productForm').addEventListener('submit', e => {
     msg.className = 'form-msg ok';
     resetForm();
     toast('Saved & live on store');
+    triggerRebuild('Publishing to Google pages');
   };
   const fail = err => { console.error(err); btn.disabled=false; btn.textContent='Publish Product'; msg.textContent='Save failed: '+err.message; msg.className='form-msg err'; };
 
@@ -741,6 +1045,7 @@ function resetForm(){
   colors = []; optGroups = []; tags = []; images = []; thumbIndex = 0; rating = 0;
   $('productForm').reset();
   renderColors(); renderOptGroups(); renderTags(); renderImages(); renderRating();
+  fillSeo({}); seoStatus(''); $('seoBox').classList.remove('open');
   $('formTitle').textContent = 'Add a Product';
   $('editingBadge').style.display = 'none';
   $('saveBtn').textContent = 'Publish Product';
@@ -753,6 +1058,7 @@ $('cancelEditBtn').addEventListener('click', () => { resetForm(); $('formMsg').c
 function startProductListener(){
   db.collection('products').orderBy('createdAt','desc').onSnapshot(snap => {
     const items = snap.docs.map(d => ({id:d.id, ...d.data()}));
+    allProductsCache = items;
     $('countHint').textContent = items.length + (items.length===1?' product':' products');
     const el = $('plist');
     if(!items.length){ el.innerHTML = '<div class="empty-list">No products yet. Add your first one on the left →</div>'; return; }
@@ -774,7 +1080,8 @@ function startProductListener(){
         <div class="pinfo">
           <h4>${escapeHtml(p.name)}</h4>
           <div class="meta">Rs. ${Number(p.price).toLocaleString()} · ${(p.images||[]).length} img${optCount?(' · '+optCount+' option'+(optCount>1?'s':'')):''}${stockBadge}</div>
-          <div class="mini-stars">${stars}${rText}</div>
+          <div class="mini-stars">${stars}${rText} ${p.seo && p.seo.longDescription ? '<span class="chip-seo ok">SEO ✓</span>' : '<span class="chip-seo no">No SEO</span>'}</div>
+          <div class="links"><a href="/product/?id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener">View page ↗</a></div>
         </div>
         <div class="pacts">
           <button class="btn btn-ghost" data-edit="${p.id}">Edit</button>
@@ -815,7 +1122,9 @@ function loadForEdit(id){
     rating = Math.round(Number(p.rating)||0);
     $('fRatingNum').value = (Number(p.rating)||0) ? Number(p.rating) : '';
     $('fRatingCount').value = p.ratingCount || '';
+    $('fCategory').value = p.category || '';
     renderColors(); renderOptGroups(); renderTags(); renderImages(); renderRating();
+    fillSeo(p.seo || {}); seoStatus(p.seo && p.seo.longDescription ? 'SEO already written. Edit below or press "Write SEO with AI now" to rewrite.' : '');
     $('formTitle').textContent = 'Edit Product';
     $('editingBadge').style.display = 'inline-block';
     $('saveBtn').textContent = 'Update Product';
@@ -828,7 +1137,7 @@ function loadForEdit(id){
 function removeProduct(id){
   if(!confirm('Delete this product permanently? It will disappear from the store immediately.')) return;
   db.collection('products').doc(id).delete()
-    .then(() => { toast('Product deleted'); if(editingId===id) resetForm(); })
+    .then(() => { toast('Product deleted'); if(editingId===id) resetForm(); triggerRebuild('Removing it from Google pages'); })
     .catch(err => toast('Delete failed: '+err.message));
 }
 
