@@ -204,6 +204,14 @@
   .site-bar.done .dot{background:#2ecc71; animation:none;}
   @keyframes pulse{50%{opacity:.3}}
   .tools-bar{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;}
+  .ai-card{display:flex; align-items:center; gap:14px; flex-wrap:wrap; border-radius:14px; padding:14px 16px; margin-bottom:20px; font-size:13.5px; border:1.5px solid #f3d27a; background:#fff8e6;}
+  .ai-card.on{border-color:#bfe8cc; background:#effaf3;}
+  .ai-card .ai-ico{font-size:22px;}
+  .ai-card .ai-txt{flex:1; min-width:200px;}
+  .ai-card b{display:block; font-size:14.5px; margin-bottom:2px;}
+  .ai-steps{margin:10px 0 14px 18px; font-size:13.5px; line-height:1.7;}
+  .ai-msg{font-size:13px; margin-top:-6px; margin-bottom:12px; min-height:18px;}
+  .ai-msg.ok{color:#1e8e4e;} .ai-msg.err{color:#c0392b;}
   .mwrap{position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; align-items:center; justify-content:center; z-index:50; padding:16px;}
   .mwrap.show{display:flex;}
   .mbox{background:#fff; border-radius:18px; width:min(560px,100%); max-height:92vh; overflow:auto; padding:22px 22px 18px;}
@@ -252,6 +260,11 @@
   </div>
 
   <div class="wrap">
+    <div class="ai-card" id="aiCard" style="display:none">
+      <span class="ai-ico" id="aiIco">✨</span>
+      <div class="ai-txt"><b id="aiTitle">Automatic Google SEO is OFF</b><span id="aiSub">Add your free Google AI key once (2 minutes). After that, every product gets its Google title, description and Q&amp;A by itself.</span></div>
+      <button type="button" class="btn btn-amber" id="aiOpenBtn">Add free AI key</button>
+    </div>
     <div class="site-bar" id="siteBar"><span class="dot"></span><span id="siteBarText">Updating the website…</span></div>
     <div class="grid2">
 
@@ -452,6 +465,30 @@
 
 <div class="toast" id="toast"><span id="toastMsg"></span></div>
 
+<!-- AI KEY -->
+<div class="mwrap" id="aiModal">
+  <div class="mbox">
+    <h2>Free Google AI key</h2>
+    <p class="help" style="margin-top:6px;">This key lets the panel write Google SEO for your products. It is free and you only add it once.</p>
+    <ol class="ai-steps">
+      <li>Press <b>Open Google AI Studio</b> and sign in with any Gmail.</li>
+      <li>Press <b>Create API key</b>, then press <b>Copy</b>.</li>
+      <li>Come back here, paste it below and press <b>Check &amp; save</b>.</li>
+    </ol>
+    <a class="btn btn-ghost" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="display:inline-flex; margin-bottom:14px;">Open Google AI Studio ↗</a>
+    <div class="field">
+      <label>Paste your key here</label>
+      <input type="text" id="aiKeyInput" placeholder="AIza…" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="ai-msg" id="aiMsg"></div>
+    <div class="row-btns">
+      <button type="button" class="btn btn-ghost" id="aiRemove" style="margin-right:auto; display:none">Remove key</button>
+      <button type="button" class="btn btn-ghost" id="aiClose">Close</button>
+      <button type="button" class="btn btn-amber" id="aiSave">Check &amp; save</button>
+    </div>
+  </div>
+</div>
+
 <!-- SETTINGS -->
 <div class="mwrap" id="settingsModal">
   <div class="mbox">
@@ -510,8 +547,10 @@ let SETTINGS = { geminiKey:'', vercelHook:'', renderHook:'' };
 function loadSettings(){
   return db.collection('settings').doc('private').get().then(d => {
     if(d.exists) SETTINGS = Object.assign(SETTINGS, d.data());
+    renderAiCard();
   }).catch(err => {
     console.warn(err);
+    renderAiCard();
     toast('Settings could not load: update the Firestore rules (see SETUP-GUIDE).');
   });
 }
@@ -522,13 +561,57 @@ $('settingsBtn').addEventListener('click', () => {
   $('settingsModal').classList.add('show');
 });
 $('setCancel').addEventListener('click', () => $('settingsModal').classList.remove('show'));
-$('setSave').addEventListener('click', () => {
+$('setSave').addEventListener('click', async () => {
   const next = { geminiKey:$('setGemini').value.trim(), vercelHook:$('setVercel').value.trim(), renderHook:$('setRender').value.trim() };
-  db.collection('settings').doc('private').set(next, {merge:true}).then(() => {
-    SETTINGS = Object.assign(SETTINGS, next);
+  if(next.geminiKey && next.geminiKey !== SETTINGS.geminiKey){
+    const err = await testGeminiKey(next.geminiKey);
+    if(err){ toast(err); return; }
+  }
+  saveSettings(next).then(() => {
     $('settingsModal').classList.remove('show');
     toast('Settings saved ✓');
   }).catch(err => toast('Could not save: ' + err.message + ' (update Firestore rules)'));
+});
+
+/* ============ AI KEY (easy setup) ============ */
+async function testGeminiKey(key){
+  if(!/^AIza[0-9A-Za-z_\-]{30,}$/.test(key)) return 'This does not look like a Google AI key. It starts with "AIza".';
+  try{
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1&key=' + encodeURIComponent(key));
+    if(r.ok) return '';
+    if(r.status === 400 || r.status === 403) return 'Google says this key is not valid. Copy it again from AI Studio.';
+    if(r.status === 429) return '';   // valid key, just busy right now
+    return 'Google did not answer (' + r.status + '). Try again in a minute.';
+  }catch(e){ return 'No internet connection. Try again.'; }
+}
+function saveSettings(next){
+  return db.collection('settings').doc('private').set(next, {merge:true}).then(() => { SETTINGS = Object.assign(SETTINGS, next); renderAiCard(); });
+}
+function renderAiCard(){
+  const on = !!SETTINGS.geminiKey, card = $('aiCard');
+  card.style.display = 'flex'; card.classList.toggle('on', on);
+  $('aiIco').textContent = on ? '✅' : '✨';
+  $('aiTitle').textContent = on ? 'Automatic Google SEO is ON' : 'Automatic Google SEO is OFF';
+  $('aiSub').textContent = on ? 'Every new product gets its Google title, description and Q&A by itself when you publish.' : 'Add your free Google AI key once (2 minutes). After that, every product gets its Google title, description and Q&A by itself.';
+  $('aiOpenBtn').textContent = on ? 'Change key' : 'Add free AI key';
+}
+function aiMsg(t, cls){ const m = $('aiMsg'); m.textContent = t || ''; m.className = 'ai-msg' + (cls ? ' ' + cls : ''); }
+$('aiOpenBtn').addEventListener('click', () => { $('aiKeyInput').value = SETTINGS.geminiKey || ''; $('aiRemove').style.display = SETTINGS.geminiKey ? '' : 'none'; aiMsg(''); $('aiModal').classList.add('show'); });
+$('aiClose').addEventListener('click', () => $('aiModal').classList.remove('show'));
+$('aiSave').addEventListener('click', async () => {
+  const key = $('aiKeyInput').value.trim(), btn = $('aiSave');
+  btn.disabled = true; aiMsg('Checking the key with Google…');
+  const err = await testGeminiKey(key);
+  if(err){ aiMsg(err, 'err'); btn.disabled = false; return; }
+  saveSettings({ geminiKey:key }).then(() => {
+    aiMsg('Key works and is saved ✓', 'ok'); toast('AI SEO is ON ✓');
+    setTimeout(() => $('aiModal').classList.remove('show'), 900);
+  }).catch(e => aiMsg('Could not save: ' + e.message + ' (update the Firestore rules, see SETUP-GUIDE)', 'err'))
+    .finally(() => { btn.disabled = false; });
+});
+$('aiRemove').addEventListener('click', () => {
+  if(!confirm('Remove the AI key? New products will not get automatic SEO.')) return;
+  saveSettings({ geminiKey:'' }).then(() => { $('aiModal').classList.remove('show'); toast('AI key removed'); });
 });
 
 /* ============ WEBSITE UPDATE (deploy hooks) ============ */
@@ -625,7 +708,7 @@ function formProductForSeo(){
   };
 }
 async function generateSeoForForm(){
-  if(!SETTINGS.geminiKey){ seoStatus('Add your free Gemini API key in ⚙ Settings first.', 'err'); return false; }
+  if(!SETTINGS.geminiKey){ seoStatus('Add your free AI key first: press "Add free AI key" at the top.', 'err'); return false; }
   const p = formProductForSeo();
   if(!p.name || !p.images.length){ seoStatus('Add the name and at least one photo first.', 'err'); return false; }
   $('seoGenBtn').disabled = true;
@@ -645,7 +728,7 @@ $('fName').addEventListener('input', updateSeoPreview);
 
 /* bulk: write SEO for every product that has none */
 $('bulkSeoBtn').addEventListener('click', async () => {
-  if(!SETTINGS.geminiKey){ toast('Add your Gemini API key in ⚙ Settings first.'); return; }
+  if(!SETTINGS.geminiKey){ $('aiOpenBtn').click(); return; }
   const todo = allProductsCache.filter(p => !(p.seo && p.seo.longDescription));
   if(!todo.length){ toast('All products already have SEO ✓'); return; }
   if(!confirm(`Write SEO for ${todo.length} product(s)? It takes about 20 seconds each. Keep this page open.`)) return;

@@ -294,7 +294,7 @@ function faqSection(faq, id = 'faq', title = 'Frequently asked questions') {
 
 function homePage(all, navCats, A, built) {
   const inStock = all.filter(p => !isSoldOut(p));
-  const seenN = new Set(); const heroP = inStock.filter(p => { const k = p.name.toLowerCase().slice(0, 18); if (seenN.has(k)) return false; seenN.add(k); return true; }).slice(0, 3);
+  const seenN = new Set(); const watchesFirst = [...inStock.filter(p => /watches/.test(p.category)), ...inStock.filter(p => !/watches/.test(p.category))]; const heroP = watchesFirst.filter(p => { const k = p.name.toLowerCase().slice(0, 18); if (seenN.has(k)) return false; seenN.add(k); return true; }).slice(0, 6);
   const minPrice = Math.min(...inStock.map(p => p.price).filter(Boolean));
   const title = 'Watches Online in Pakistan, Cash on Delivery | E-gadgets';
   const description = clip(`Shop men's watches, wallets and gadgets online in Pakistan from ${fmt(minPrice)}. Cash on Delivery in every city, check before you pay, dispatched in 24–48 hours.`, 158);
@@ -317,7 +317,7 @@ function homePage(all, navCats, A, built) {
       <ul class="hero-points"><li>${ICON.check}Cash on Delivery</li><li>${ICON.check}Check before paying</li><li>${ICON.check}All over Pakistan</li></ul>
     </div>
     <div class="hero-visual" aria-hidden="true">
-      ${heroP.map((p, i) => `<a href="${productUrl(p)}" class="hv hv${i}" tabindex="-1"><img src="${esc(cld(thumbOf(p), i ? 360 : 500))}" ${i === 0 ? `srcset="${esc([300, 500, 700].map(w => cld(thumbOf(p), w) + ' ' + w + 'w').join(', '))}" sizes="(max-width:900px) 60vw, 380px" fetchpriority="high"` : 'decoding="async"'} width="${i ? 360 : 500}" height="${i ? 360 : 500}" alt=""><span>${fmt(p.price)}</span></a>`).join('')}
+      ${heroP.map((p, i) => `<a href="${productUrl(p)}" class="hv" data-pos="${i === 0 ? 'c' : i === 1 ? 'r' : i === heroP.length - 1 ? 'l' : 'h'}" tabindex="-1"><img src="${esc(cld(thumbOf(p), 500))}" srcset="${esc([300, 500, 700].map(w => cld(thumbOf(p), w) + ' ' + w + 'w').join(', '))}" sizes="(max-width:900px) 60vw, 380px" ${i === 0 ? 'fetchpriority="high"' : 'decoding="async"'} width="500" height="500" alt=""><span>${fmt(p.price)}</span></a>`).join('')}
     </div>
   </div>
 </section>

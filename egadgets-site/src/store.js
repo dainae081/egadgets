@@ -351,7 +351,27 @@ async function renderShell() {
   initProductPage(p);
 }
 
+
+/* ---------- hero watches: auto-rotate + swipe ---------- */
+function initHero() {
+  const box = $('.hero-visual'); if (!box) return;
+  const cards = [...box.querySelectorAll('.hv')]; const n = cards.length; if (n < 2) return;
+  let cur = 0, timer = null, x0 = null, y0 = 0;
+  const draw = () => cards.forEach((c, i) => { const d = (i - cur + n) % n; c.dataset.pos = d === 0 ? 'c' : d === 1 ? 'r' : d === n - 1 ? 'l' : 'h'; });
+  const go = (step) => { cur = (cur + step + n) % n; draw(); };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const start = () => { stop(); if (!reduce) timer = setInterval(() => { if (!document.hidden) go(1); }, 3200); };
+  const stop = () => { clearInterval(timer); timer = null; };
+  box.addEventListener('click', (e) => { const c = e.target.closest('.hv'); if (!c) return; const p = c.dataset.pos; if (p === 'l' || p === 'r') { e.preventDefault(); go(p === 'r' ? 1 : -1); start(); } });
+  box.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') stop(); });
+  box.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') start(); });
+  box.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; stop(); }, { passive: true });
+  box.addEventListener('touchend', (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1); start(); }, { passive: true });
+  draw(); start();
+}
+
 /* ---------- start ---------- */
+initHero();
 renderCart();
 if (pageProduct) initProductPage(pageProduct);
 if (grid) { legacyRedirect(); liveRefresh(); }
