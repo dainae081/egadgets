@@ -4,14 +4,14 @@ service cloud.firestore {
     // Only these admin emails can change products or read the private settings.
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email in ['ADMIN_EMAIL_HERE'];
+        && request.auth.token.email in ['hamzaameen0990@gmail.com'];
     }
     match /products/{productId} {
       allow read: if true;          // everyone can view products
       allow write: if isAdmin();    // only the admin can add / edit / delete
     }
     match /settings/{docId} {
-      allow read, write: if isAdmin();   // Gemini key + deploy hooks stay private
+      allow read, write: if isAdmin();   // AI key + deploy hooks stay private
     }
   }
 }

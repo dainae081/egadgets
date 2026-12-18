@@ -6,7 +6,6 @@ export const STORE = {
   whatsapp: '923058891722',          // international format for wa.me
   phoneDisplay: '0305 8891722',
   phoneIntl: '+92 305 8891722',
-  email: 'hello@e-gadgets.store',
   city: 'Rahim Yar Khan',
   region: 'Punjab',
   country: 'PK',

@@ -110,7 +110,6 @@ function footer(navCats, A, extraScripts = '') {
     <div><h3>Contact</h3>
       <a href="tel:${STORE.phoneIntl.replace(/\s/g, '')}">${STORE.phoneDisplay}</a>
       <a href="${esc(waLink())}" target="_blank" rel="noopener">WhatsApp: ${STORE.phoneDisplay}</a>
-      <a href="mailto:${STORE.email}">${STORE.email}</a>
       <span>${STORE.city}, ${STORE.region}, Pakistan</span>
     </div>
   </div>
@@ -173,7 +172,7 @@ ${extraScripts}
 const orgSchema = () => ({
   '@context': 'https://schema.org', '@type': 'OnlineStore', '@id': abs('/#store'),
   name: 'E-gadgets', url: abs('/'), logo: abs('/img/logo-full.webp'), image: abs('/img/og-image.jpg'),
-  email: STORE.email, telephone: STORE.phoneIntl,
+  telephone: STORE.phoneIntl,
   address: { '@type': 'PostalAddress', addressLocality: STORE.city, addressRegion: STORE.region, addressCountry: STORE.country },
   areaServed: { '@type': 'Country', name: 'Pakistan' },
   contactPoint: { '@type': 'ContactPoint', telephone: STORE.phoneIntl, contactType: 'customer service', areaServed: 'PK', availableLanguage: ['en', 'ur'] },

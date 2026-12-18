@@ -273,14 +273,26 @@ function initProductPage(p) {
   const main = $('#main'); if (!main || !p) return;
   const state = { color: null, colorName: null, options: {}, i: p.thumb || 0 };
   const img = $('#pdImg');
+  // one photo size that fits this screen, so the other photos can be loaded in advance
+  const fullW = (() => { const need = Math.min(1100, ((img && img.clientWidth) || 400) * Math.min(2, window.devicePixelRatio || 1)); return [400, 600, 800, 1100].find(w => w >= need) || 1100; })();
+  const loaded = new Set();
+  const preload = u => new Promise(res => { const url = cld(u, fullW); if (loaded.has(url)) return res(url); const im = new Image(); im.onload = () => { loaded.add(url); res(url); }; im.onerror = () => res(url); im.src = url; });
+  let showToken = 0;
   const showImg = i => {
-    if (!p.images.length) return;
+    if (!p.images.length || !img) return;
     state.i = (i + p.images.length) % p.images.length;
-    const u = p.images[state.i];
-    img.srcset = [400, 600, 800, 1100].map(w => `${cld(u, w)} ${w}w`).join(', ');
-    img.src = cld(u, 800);
-    $$('.pd-thumb').forEach(t => t.classList.toggle('on', +t.dataset.i === state.i));
+    const u = p.images[state.i], url = cld(u, fullW), my = ++showToken;
+    img.removeAttribute('srcset');
+    if (loaded.has(url)) { img.src = url; img.classList.remove('loading'); }
+    else {
+      img.src = cld(u, 160); img.classList.add('loading');   // the small photo is already loaded, so it shows at once
+      preload(u).then(done => { if (my === showToken) { img.src = done; img.classList.remove('loading'); } });
+    }
+    $$('.pd-thumb').forEach(t => { const on = +t.dataset.i === state.i; t.classList.toggle('on', on); if (on) t.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); });
   };
+  // quietly load the other photos once the page is ready, so switching is instant
+  const warm = () => p.images.reduce((chain, u) => chain.then(() => preload(u)), Promise.resolve());
+  if (p.images.length > 1) { if (document.readyState === 'complete') setTimeout(warm, 600); else addEventListener('load', () => setTimeout(warm, 600), { once: true }); }
   const updatePrice = () => {
     const v = fmt(unitPrice(p, state.color, state.options));
     $('#pdPrice').textContent = v;
